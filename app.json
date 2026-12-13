@@ -1,17 +1,24 @@
 {
   "expo": {
-    "name": "prontos",
-    "slug": "prontos",
-    "version": "1.0.0",
+    "name": "Clima Alerta",
+    "slug": "clima-alerta",
+    "scheme": "climaalerta",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "br.climaalerta.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos sua localização para mostrar os alertas do seu bairro e mandar onde você está quando avisar que está bem.",
+        "NSCameraUsageDescription": "Usamos a câmera para registrar os estragos com data e local.",
+        "NSPhotoLibraryUsageDescription": "Usamos suas fotos para registrar os estragos."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -20,6 +27,23 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Usamos sua localização para mostrar os alertas do seu bairro e mandar onde você está quando avisar que está bem."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Usamos a câmera para registrar os estragos com data e local."
+        }
+      ],
+      "expo-notifications"
+    ]
   }
 }
