@@ -67,6 +67,7 @@ export function AlertHome({ alerta }: { alerta: Alerta }) {
           <Ionicons name={offline ? 'cloud-offline' : 'download'} size={16} color="#AAB4D4" />
           <Txt v="small" color="#AAB4D4">Salvo no celular: funciona sem internet</Txt>
         </Row>
+        <Btn kind="white" icon="location" label="Onde tem ajuda (lona, abrigo)" onPress={() => router.push('/ajuda')} />
         <Pressable accessibilityRole="link" onPress={() => router.push('/depois')} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center' }}>
           <Txt v="bodyStrong" color="#7DB4FF">O temporal passou? Veja o que fazer</Txt>
         </Pressable>

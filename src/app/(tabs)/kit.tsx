@@ -10,6 +10,7 @@ import { useTheme } from '../../theme/useTheme';
 export default function Kit() {
   const t = useTheme();
   const { state, dispatch } = useStore();
+  const [aberto, setAberto] = React.useState<string | null>(null);
   const items = buildKit(state.casa);
   const p = progress(items, state.kit);
   const setCasa = (k: 'pessoas' | 'pets' | 'dias', d: number) => {
@@ -44,26 +45,49 @@ export default function Kit() {
           </Row>
         ))}
       </Card>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Txt v="small" color={t.muted}>Toque num item para ver exemplos. Toque no círculo quando já tiver.</Txt>
+      <View style={{ gap: 10 }}>
         {items.map((i) => {
           const on = !!state.kit[i.id];
+          const open = aberto === i.id;
           return (
-            <Pressable
-              key={i.id}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={`${i.titulo}. ${i.detalhe}`}
-              onPress={() => dispatch({ type: 'kit', id: i.id })}
-              style={{ width: '48%', backgroundColor: t.surface, borderRadius: radius.lg, padding: 14, gap: 6, borderWidth: 2, borderColor: on ? t.success : 'transparent' }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <IconCircle name={i.icone as any} color={t.primaryStrong} bg={t.mode === 'dark' ? t.surfaceSoft : '#DBEAFE'} />
-                <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: on ? t.success : t.border, backgroundColor: on ? t.success : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                  {on ? <Ionicons name="checkmark" size={18} color="#fff" /> : null}
-                </View>
+            <View key={i.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, padding: 14, gap: 10, borderWidth: 2, borderColor: on ? t.success : 'transparent' }}>
+              <Row gap={12}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: open }}
+                  accessibilityLabel={`${i.titulo}. ${i.detalhe}. ${open ? 'Esconder' : 'Ver'} exemplos`}
+                  onPress={() => setAberto(open ? null : i.id)}
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <IconCircle name={i.icone as any} color={t.primaryStrong} bg={t.mode === 'dark' ? t.surfaceSoft : '#DBEAFE'} />
+                  <View style={{ flex: 1 }}>
+                    <Txt v="bodyStrong">{i.titulo}</Txt>
+                    <Txt v="small" color={t.muted}>{i.detalhe}</Txt>
+                  </View>
+                  <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={t.muted} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`Já tenho: ${i.titulo}`}
+                  hitSlop={10}
+                  onPress={() => dispatch({ type: 'kit', id: i.id })}
+                  style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: on ? t.success : t.border, backgroundColor: on ? t.success : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  {on ? <Ionicons name="checkmark" size={20} color="#fff" /> : null}
+                </Pressable>
               </Row>
-              <Txt v="bodyStrong">{i.titulo}</Txt>
-              <Txt v="small" color={t.muted}>{i.detalhe}</Txt>
-            </Pressable>
+              {open ? (
+                <View style={{ gap: 6, paddingLeft: 4, paddingTop: 2, borderTopWidth: 1, borderTopColor: t.border }}>
+                  <Txt v="cap" color={t.muted} style={{ marginTop: 8 }}>EXEMPLOS</Txt>
+                  {i.exemplos.map((e) => (
+                    <Row key={e} gap={8} style={{ alignItems: 'flex-start' }}>
+                      <Ionicons name="ellipse" size={6} color={t.primary} style={{ marginTop: 8 }} />
+                      <Txt style={{ flex: 1 }}>{e}</Txt>
+                    </Row>
+                  ))}
+                </View>
+              ) : null}
+            </View>
           );
         })}
       </View>

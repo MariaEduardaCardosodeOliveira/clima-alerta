@@ -34,6 +34,7 @@ function Nav() {
           <Stack.Screen name="alerta" />
           <Stack.Screen name="mapa-tempo" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="previsao" />
+          <Stack.Screen name="ajuda" />
           <Stack.Screen name="estou-bem" options={{ presentation: 'modal' }} />
           <Stack.Screen name="relatar" />
           <Stack.Screen name="estragos" />

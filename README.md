@@ -18,7 +18,8 @@ O celular e o computador precisam estar na mesma rede Wi-Fi.
 - **Início** com a temperatura e a previsão por hora. Muda sozinha para o **modo alerta** (fundo escuro, 3 passos, botões grandes) quando há alerta oficial no seu bairro.
 - **Mapa do tempo** animado com camadas de chuva, vento e calor e linha do tempo de dias e horas.
 - **Família**: botão "Estou bem" por SMS (funciona sem internet) ou WhatsApp, com localização.
-- **Ajuda**: pontos de lona, abrigo e saúde, e ligação para 199 e 193.
+- **Clima**: agora, detalhes (sensação, vento, rajada, umidade, UV), 24 horas e 7 dias.
+- **Ajuda** (cartão no Início): pontos de lona, abrigo e saúde, e ligação para 199 e 193.
 - **Kit** personalizado para a casa.
 - Primeiro uso sem cadastro, previsão de 7 dias, relatar problema na rua, registrar estragos com PDF, tela sem internet e ajustes (texto grande, modo escuro).
 - Modo demonstração que simula um alerta (link no fim da tela Início).
@@ -30,7 +31,7 @@ O celular e o computador precisam estar na mesma rede Wi-Fi.
 | Previsão e grade do mapa | [Open-Meteo](https://open-meteo.com) | Grátis para uso não comercial |
 | Alertas oficiais | [INMET](https://alertas2.inmet.gov.br) (`apiprevmet3.inmet.gov.br/avisos/ativos`) | Filtra pelo polígono do aviso ou pelo código IBGE |
 | Radar de chuva | [RainViewer](https://www.rainviewer.com/api.html) | Últimas 2 h, uso pessoal/educacional, zoom máx. 7 |
-| Mapa de fundo | OpenStreetMap / CARTO | Via Leaflet dentro de uma WebView |
+| Mapa de fundo | Esri (Dark Gray Canvas, sem chave) | Via Leaflet dentro de uma WebView |
 
 Tudo que o app baixa fica salvo no celular e aparece mesmo sem internet.
 

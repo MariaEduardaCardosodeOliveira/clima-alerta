@@ -175,7 +175,7 @@ export default function Inicio() {
                 </Txt>
               </Row>
             ) : null}
-            <Pressable accessibilityRole="button" onPress={() => router.push('/previsao')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/clima')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Txt v="bodyStrong">Próximos 7 dias</Txt>
               <Ionicons name="chevron-forward" size={20} color={t.primary} />
             </Pressable>
@@ -191,6 +191,18 @@ export default function Inicio() {
             <View style={{ flex: 1 }}>
               <Txt v="bodyStrong">Seu kit para temporais</Txt>
               <Txt v="small" color={t.muted}>{kit.pct >= 1 ? 'Tudo pronto' : 'Toque para ver o que falta'}</Txt>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={t.primary} />
+          </Pressable>
+
+          {/* Ajuda */}
+          <Pressable accessibilityRole="button" onPress={() => router.push('/ajuda')} style={{ backgroundColor: t.surface, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFEDD5', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="location" size={26} color="#9A3412" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt v="bodyStrong">Onde tem ajuda</Txt>
+              <Txt v="small" color={t.muted}>Lona, abrigo, água, saúde, 199 e 193</Txt>
             </View>
             <Ionicons name="chevron-forward" size={20} color={t.primary} />
           </Pressable>

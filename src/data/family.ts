@@ -28,7 +28,14 @@ export function whatsappUrl(phone: string, text: string): string {
   return `https://wa.me/${toWhatsApp(phone)}?text=${encodeURIComponent(text)}`;
 }
 
+// Sem número: o WhatsApp abre e a pessoa escolhe a conversa.
+export function whatsappShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 export function smsUrl(phones: string[], text: string): string {
+  // Sem contatos: abre o SMS só com o texto, a pessoa escolhe para quem.
+  if (!phones.length) return `sms:&body=${encodeURIComponent(text)}`;
   // iOS aceita vários números separados por vírgula com "sms:/open?addresses=".
   const list = phones.map(onlyDigits).join(',');
   return `sms:/open?addresses=${list}&body=${encodeURIComponent(text)}`;

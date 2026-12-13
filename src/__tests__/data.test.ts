@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { isActiveNow, levelFromSeverity, parseInmet, parseInmetDate, stepsFor } from '../data/alerts';
 import { findCity } from '../data/cities';
-import { safeMessage, smsUrl, toWhatsApp, whatsappUrl } from '../data/family';
+import { safeMessage, smsUrl, toWhatsApp, whatsappShareUrl, whatsappUrl } from '../data/family';
 import { buildGrid, distanceKm, pointInGeoJSON, PARANA_BBOX } from '../data/geo';
 import { buildKit, progress } from '../data/kit';
 import { forecastRisk } from '../data/risk';
@@ -129,5 +129,19 @@ describe('Open-Meteo', () => {
   it('código de tempo em português', () => {
     expect(describeCode(95).sky).toBe('tempestade');
     expect(describeCode(2).label).toBe('Sol entre nuvens');
+  });
+});
+
+describe('ajustes depois do teste no iPhone', () => {
+  test('todo item do kit tem exemplos', () => {
+    const k = buildKit({ pessoas: 2, pets: 1, dias: 3 });
+    for (const i of k) expect(i.exemplos.length).toBeGreaterThanOrEqual(3);
+    expect(k.find((i) => i.id === 'comida')!.exemplos.join(' ')).toMatch(/Enlatados/);
+  });
+  test('SMS sem contatos abre só com o texto', () => {
+    expect(smsUrl([], 'Estou bem')).toBe('sms:&body=Estou%20bem');
+  });
+  test('WhatsApp sem número deixa escolher a conversa', () => {
+    expect(whatsappShareUrl('Estou bem')).toBe('https://wa.me/?text=Estou%20bem');
   });
 });

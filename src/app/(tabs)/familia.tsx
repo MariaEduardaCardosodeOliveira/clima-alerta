@@ -15,6 +15,7 @@ export default function Familia() {
   const { state, dispatch } = useStore();
   const [nome, setNome] = useState('');
   const [tel, setTel] = useState('');
+  const enviado = (at: number) => dispatch({ type: 'contatosStatus', status: 'enviado', at });
   const add = () => {
     if (!nome.trim() || tel.replace(/\D/g, '').length < 10) {
       Alert.alert('Faltou algo', 'Escreva o nome e o celular com DDD.');
@@ -28,18 +29,19 @@ export default function Familia() {
   return (
     <Screen>
       <Txt v="title" accessibilityRole="header">Família</Txt>
-      <Txt color={t.muted}>Sem conta e sem cadastro. O aviso vai por SMS ou WhatsApp, com sua localização.</Txt>
+      <Txt color={t.muted}>Sem conta e sem cadastro. O aviso vai por SMS (funciona sem internet) ou WhatsApp, com sua localização.</Txt>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Estou bem. Avisar a família"
-        onPress={() => sendSafe(state, (at) => dispatch({ type: 'contatosStatus', status: 'enviado', at }))}
+        onPress={() => sendSafe(state, enviado, 'sms')}
         style={({ pressed }) => ({ backgroundColor: t.success, borderRadius: 28, height: 170, alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.9 : 1 })}>
         <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="checkmark" size={40} color="#fff" />
         </View>
         <Txt v="title" color="#fff">Estou bem</Txt>
-        <Txt v="small" color="#DCFCE7">Avisa {state.contatos.length || 'sua família'}{state.contatos.length ? ' pessoas' : ''}</Txt>
+        <Txt v="small" color="#DCFCE7">Por SMS, funciona sem internet · {state.contatos.length ? `${state.contatos.length} ${state.contatos.length > 1 ? 'pessoas' : 'pessoa'}` : 'você escolhe para quem'}</Txt>
       </Pressable>
+      <Btn kind="outline" icon="logo-whatsapp" label="Mandar pelo WhatsApp" onPress={() => sendSafe(state, enviado, 'whatsapp')} />
       <Btn kind="danger" label="Preciso de ajuda" icon="alert-circle" onPress={() => askHelp(state)} />
       {state.ultimoEstouBem ? (
         <Txt v="small" color={t.muted}>

@@ -8,7 +8,8 @@ export const MAP_HTML = `<!doctype html><html><head>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var map=L.map('m',{zoomControl:false,attributionControl:true}).setView([-24.3,-51.4],7);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:10,attribution:'© OpenStreetMap © CARTO · Open-Meteo · RainViewer'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:10,maxNativeZoom:16,attribution:'Esri · Open-Meteo · RainViewer'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:10,maxNativeZoom:16,zIndex:650}).addTo(map);
 var G=null,F=0,LAYER='vento',radar=null,me=null;
 var cv=document.createElement('canvas');cv.style.position='absolute';cv.style.left=0;cv.style.top=0;cv.style.pointerEvents='none';cv.style.zIndex=450;
 map.getContainer().appendChild(cv);var ctx=cv.getContext('2d');

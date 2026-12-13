@@ -101,7 +101,7 @@ export default function MapaTempo() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#0E2A3B' }}>
-      <WebView ref={web} source={{ html: MAP_HTML }} originWhitelist={['*']} onMessage={(e: WebViewMessageEvent) => e.nativeEvent.data === 'pronto' && setReady(true)} style={{ flex: 1, backgroundColor: '#0E2A3B' }} />
+      <WebView ref={web} source={{ html: MAP_HTML, baseUrl: 'https://climaalerta.app/' }} originWhitelist={['*']} onMessage={(e: WebViewMessageEvent) => e.nativeEvent.data === 'pronto' && setReady(true)} style={{ flex: 1, backgroundColor: '#0E2A3B' }} />
       <SafeAreaView edges={['top']} style={{ position: 'absolute', left: 0, right: 0, top: 0 }} pointerEvents="box-none">
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16, alignItems: 'flex-start' }}>
           <View style={{ gap: 8 }}>

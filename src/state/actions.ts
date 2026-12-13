@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { Alert, Linking, Share } from 'react-native';
-import { helpMessage, safeMessage, smsUrl } from '../data/family';
+import { helpMessage, safeMessage, smsUrl, whatsappShareUrl } from '../data/family';
 import type { LatLon } from '../data/geo';
 import type { State } from './store';
 
@@ -28,39 +28,34 @@ export function openMaps(busca: string) {
   Linking.openURL(`https://maps.apple.com/?q=${encodeURIComponent(busca)}`).catch(() => {});
 }
 
-// "Estou bem": SMS para todos (funciona sem internet) ou WhatsApp pela folha de compartilhar.
-export function sendSafe(state: State, onSent: (at: number) => void) {
-  const go = async (via: 'sms' | 'whatsapp') => {
-    const pos = await currentPosition();
-    const msg = safeMessage(state.meuNome || undefined, pos, new Date());
-    if (via === 'sms') {
-      const phones = state.contatos.map((c) => c.telefone);
-      await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
-    } else {
-      await Share.share({ message: msg });
-    }
-    const at = Date.now();
-    onSent(at);
-    router.push('/estou-bem');
-  };
-  if (!state.contatos.length) {
-    Alert.alert('Ninguém na lista ainda', 'Adicione as pessoas da família na aba Família. Quer mandar mesmo assim pelo WhatsApp?', [
+// "Estou bem": SMS é o principal (funciona sem internet, sem WhatsApp e com sinal fraco).
+// WhatsApp fica como segunda opção. Sem contatos, o SMS abre vazio para a pessoa escolher.
+export type Via = 'sms' | 'whatsapp';
+export async function sendSafe(state: State, onSent: (at: number) => void, via?: Via) {
+  if (!via) {
+    Alert.alert('Avisar que está bem', 'Por onde quer mandar?', [
+      { text: 'SMS (funciona sem internet)', onPress: () => sendSafe(state, onSent, 'sms') },
+      { text: 'WhatsApp', onPress: () => sendSafe(state, onSent, 'whatsapp') },
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'WhatsApp', onPress: () => go('whatsapp') },
     ]);
     return;
   }
-  Alert.alert('Avisar que está bem', 'Por onde quer mandar?', [
-    { text: 'SMS (funciona sem internet)', onPress: () => go('sms') },
-    { text: 'WhatsApp', onPress: () => go('whatsapp') },
-    { text: 'Cancelar', style: 'cancel' },
-  ]);
+  const pos = await currentPosition();
+  const msg = safeMessage(state.meuNome || undefined, pos, new Date());
+  if (via === 'sms') {
+    const phones = state.contatos.map((c) => c.telefone);
+    await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
+  } else {
+    await Linking.openURL(whatsappShareUrl(msg)).catch(() => Share.share({ message: msg }));
+  }
+  const at = Date.now();
+  onSent(at);
+  router.push('/estou-bem');
 }
 
 export async function askHelp(state: State) {
   const pos = await currentPosition();
   const msg = helpMessage(state.meuNome || undefined, pos);
   const phones = state.contatos.map((c) => c.telefone);
-  if (phones.length) await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
-  else await Share.share({ message: msg });
+  await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
 }

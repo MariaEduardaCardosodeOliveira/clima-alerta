@@ -9,7 +9,7 @@ import type { IconName } from './ui';
 
 const ICONS: Record<string, { label: string; on: IconName; off: IconName }> = {
   index: { label: 'Início', on: 'home', off: 'home-outline' },
-  ajuda: { label: 'Ajuda', on: 'location', off: 'location-outline' },
+  clima: { label: 'Clima', on: 'partly-sunny', off: 'partly-sunny-outline' },
   familia: { label: 'Família', on: 'people', off: 'people-outline' },
   kit: { label: 'Kit', on: 'briefcase', off: 'briefcase-outline' },
 };
