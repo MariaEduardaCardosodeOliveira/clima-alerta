@@ -56,7 +56,7 @@ export default function MapaTempo() {
     if (!ready || !grid) return;
     send({ type: 'grid', grid: { frames: grid.frames, bbox: MAPA_BBOX, rows: ROWS, cols: COLS } });
     send({ type: 'frame', index: idx, anim: false });
-    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome, zoom: 7.5, offset: 90 });
+    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome, zoom: 7, offset: 90 });
   }, [ready, grid]);
   useEffect(() => {
     if (ready && malhas) send({ type: 'shapes', ...malhas });

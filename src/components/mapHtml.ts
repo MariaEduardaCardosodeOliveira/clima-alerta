@@ -9,7 +9,7 @@ export const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 
 export const MAP_SCRIPT = String.raw`
 var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
-var map=L.map('m',{zoomControl:false,attributionControl:true,zoomAnimation:false,minZoom:5,maxZoom:11,zoomSnap:0.5}).setView([-24.6,-51.4],7);
+var map=L.map('m',{zoomControl:false,attributionControl:true,zoomAnimation:false,minZoom:5,maxZoom:11,zoomSnap:1}).setView([-24.6,-51.4],7);
 map.attributionControl.setPrefix(false);
 map.createPane('campo').style.zIndex=300;
 map.createPane('contorno').style.zIndex=410;
@@ -112,7 +112,7 @@ function setCities(list){cities.forEach(function(l){map.removeLayer(l)});cities=
  return L.marker([c.lat,c.lon],{pane:'rotulos',interactive:false,icon:L.divIcon({className:'cid',iconSize:[0,0],html:'<i></i><span>'+c.nome+'</span>'})}).addTo(map)});showCities()}
 function showCities(){var z=map.getZoom();cities.forEach(function(l){var el=l.getElement();if(el)el.style.display=z>=8?'none':''})}
 map.on('zoomend',showCities);
-function setMe(m){if(me)map.removeLayer(me);me=L.marker([m.lat,m.lon],{interactive:false,icon:L.divIcon({className:'eu',iconSize:[0,0],html:'<b></b><i></i><span>'+m.label+'</span>'})}).addTo(map);
+function setMe(m){if(me)map.removeLayer(me);me=L.marker([m.lat,m.lon],{interactive:false,icon:L.divIcon({className:'eu',iconSize:[0,0],html:'<b></b><i></i>'})}).addTo(map);
  map.setView([m.lat,m.lon],m.zoom||8,{animate:false});map.panBy([0,m.offset||90],{animate:false});place();drawField()}
 function onMsg(e){var m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}if(!m||!m.type)return;
  if(m.type==='grid'){G=m.grid;setFrame(Math.min(FI,G.frames.length-1),false)}
@@ -130,9 +130,9 @@ window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('pronto');
 
 export const MAP_CSS = `html,body,#m{margin:0;height:100%;background:#1E2533}
 .leaflet-container{background:#1E2533;font-family:-apple-system,system-ui,sans-serif}
-.base{filter:brightness(1.6) contrast(1.1)}
-.nomes{filter:brightness(1.8)}
-.estradas{filter:grayscale(1) brightness(1.6)}
+.base .leaflet-tile{filter:brightness(1.6) contrast(1.1)}
+.nomes .leaflet-tile{filter:brightness(1.8)}
+.estradas .leaflet-tile{filter:grayscale(1) brightness(1.6)}
 .leaflet-control-attribution{font-size:9px;background:rgba(15,23,42,.55)!important;color:#CBD5E1}
 .leaflet-control-attribution a{color:#CBD5E1}
 .cid i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px rgba(15,23,42,.7)}
