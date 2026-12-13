@@ -19,8 +19,8 @@ import { radius } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 
 type Layer = 'chuva' | 'vento' | 'calor';
-const ROWS = 14;
-const COLS = 16;
+const ROWS = 16;
+const COLS = 18;
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export default function MapaTempo() {
@@ -39,7 +39,7 @@ export default function MapaTempo() {
 
   const points = useMemo(() => buildGrid(MAPA_BBOX, ROWS, COLS), []);
   useEffect(() => {
-    fetchWithCache('grid-pr-v2', () => getGrid(points)).then((r) => {
+    fetchWithCache('grid-pr-v3', () => getGrid(points)).then((r) => {
       if (!r.data) return setErro(true);
       setGrid(r.data);
       const now = Date.now();

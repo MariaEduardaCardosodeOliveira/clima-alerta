@@ -112,7 +112,7 @@ function setCities(list){cities.forEach(function(l){map.removeLayer(l)});cities=
  return L.marker([c.lat,c.lon],{pane:'rotulos',interactive:false,icon:L.divIcon({className:'cid',iconSize:[0,0],html:'<i></i><span>'+c.nome+'</span>'})}).addTo(map)});showCities()}
 function showCities(){var z=map.getZoom();cities.forEach(function(l){var el=l.getElement();if(el)el.style.display=z>=8?'none':''})}
 map.on('zoomend',showCities);
-function setMe(m){if(me)map.removeLayer(me);me=L.marker([m.lat,m.lon],{interactive:false,icon:L.divIcon({className:'eu',iconSize:[0,0],html:'<b></b><i></i>'})}).addTo(map);
+function setMe(m){if(me)map.removeLayer(me);me=L.marker([m.lat,m.lon],{interactive:false,icon:L.divIcon({className:'eu',iconSize:[0,0],html:'<b></b><i></i><span>'+m.label+'</span>'})}).addTo(map);
  map.setView([m.lat,m.lon],m.zoom||8,{animate:false});map.panBy([0,m.offset||90],{animate:false});place();drawField()}
 function onMsg(e){var m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}if(!m||!m.type)return;
  if(m.type==='grid'){G=m.grid;setFrame(Math.min(FI,G.frames.length-1),false)}
@@ -139,7 +139,7 @@ export const MAP_CSS = `html,body,#m{margin:0;height:100%;background:#1E2533}
 .cid span{position:absolute;left:7px;top:-9px;white-space:nowrap;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
 .eu b{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:18px;background:rgba(59,130,246,.35);animation:pulso 2s infinite}
 .eu i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:8px;background:#2563EB;border:3px solid #fff;box-sizing:border-box}
-.eu span{position:absolute;left:0;top:-40px;transform:translateX(-50%);white-space:nowrap;color:#0F172A;background:#fff;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.eu span{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9)}
 @keyframes pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}`;
 
 export function mapHtml(leafletCss = LEAFLET_CSS, leafletJs = LEAFLET_JS): string {

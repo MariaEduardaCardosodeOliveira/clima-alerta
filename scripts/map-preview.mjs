@@ -21,7 +21,7 @@ const CSS = src.match(/MAP_CSS = `([\s\S]*?)`;/)[1];
 const geo = readFileSync(join(root, 'src/data/geo.ts'), 'utf8');
 const bb = geo.match(/MAPA_BBOX = \{ south: ([-\d.]+), north: ([-\d.]+), west: ([-\d.]+), east: ([-\d.]+) \}/);
 const BBOX = { south: +bb[1], north: +bb[2], west: +bb[3], east: +bb[4] };
-const ROWS = 14, COLS = 16;
+const ROWS = 16, COLS = 18;
 const cities = [...readFileSync(join(root, 'src/data/cities.ts'), 'utf8').matchAll(/nome: '([^']+)', ibge: '(\d+)', lat: ([-\d.]+), lon: ([-\d.]+)/g)].map((m) => ({ nome: m[1], ibge: m[2], lat: +m[3], lon: +m[4] }));
 const casa = cities[0];
 
