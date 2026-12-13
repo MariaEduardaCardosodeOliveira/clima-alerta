@@ -9,7 +9,6 @@ import RNWebView, { type WebViewMessageEvent } from 'react-native-webview';
 const WebView = RNWebView as unknown as React.ComponentType<any>;
 import { MAP_HTML } from '../components/mapHtml';
 import { Row, Txt } from '../components/ui';
-import { CIDADES_PR } from '../data/cities';
 import { buildGrid, MAPA_BBOX } from '../data/geo';
 import { getMalhas } from '../services/ibge';
 import { fetchWithCache } from '../services/cache';
@@ -57,8 +56,7 @@ export default function MapaTempo() {
     if (!ready || !grid) return;
     send({ type: 'grid', grid: { frames: grid.frames, bbox: MAPA_BBOX, rows: ROWS, cols: COLS } });
     send({ type: 'frame', index: idx, anim: false });
-    send({ type: 'cities', list: CIDADES_PR.filter((c) => c.nome !== state.local?.nome).map((c) => ({ nome: c.nome, lat: c.lat, lon: c.lon })) });
-    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome, zoom: 8, offset: 90 });
+    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome, zoom: 7.5, offset: 90 });
   }, [ready, grid]);
   useEffect(() => {
     if (ready && malhas) send({ type: 'shapes', ...malhas });

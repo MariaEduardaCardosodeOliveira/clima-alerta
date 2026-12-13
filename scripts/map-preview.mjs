@@ -63,8 +63,7 @@ for (const layer of ['vento', 'chuva', 'calor']) {
 window.__map.send({type:'frame',index:${idx},anim:false});
 window.__map.send({type:'layer',layer:'${layer}'});
 window.__map.send(Object.assign({type:'shapes'},${JSON.stringify(malhas)}));
-window.__map.send({type:'cities',list:${JSON.stringify(cities.slice(1))}});
-window.__map.send({type:'me',lat:${casa.lat},lon:${casa.lon},label:'${casa.nome}',zoom:${args.includes('--zoom7') ? 7 : 8},offset:90});`;
+window.__map.send({type:'me',lat:${casa.lat},lon:${casa.lon},label:'${casa.nome}',zoom:${args.includes('--zoom8') ? 8 : 7.5},offset:90});`;
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${css}"><style>${CSS}</style></head><body><div id="m"></div><script src="${js}"></script><script>${SCRIPT}</script><script>${boot}</script></body></html>`;
   const file = join(out, `mapa-${layer}.html`);
   writeFileSync(file, html);

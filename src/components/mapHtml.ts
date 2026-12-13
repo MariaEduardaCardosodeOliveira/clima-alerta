@@ -16,7 +16,8 @@ map.createPane('contorno').style.zIndex=410;
 map.createPane('rotulos').style.zIndex=420;
 ['campo','contorno','rotulos'].forEach(function(n){map.getPane(n).style.pointerEvents='none'});
 L.tileLayer(ESRI+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:11,className:'base',attribution:'Esri · IBGE · Open-Meteo · RainViewer'}).addTo(map);
-L.tileLayer(ESRI+'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'rotulos',minZoom:9,maxNativeZoom:16,maxZoom:11}).addTo(map);
+L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{pane:'contorno',maxNativeZoom:16,maxZoom:11,opacity:0.55,className:'estradas'}).addTo(map);
+L.tileLayer(ESRI+'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'rotulos',maxNativeZoom:16,maxZoom:11,className:'nomes'}).addTo(map);
 
 var DPR=Math.min(window.devicePixelRatio||1,2);
 var pane=map.getPane('campo');
@@ -80,17 +81,17 @@ function drawField(){if(!G||!B)return;place();var s=map.getSize();
 
 // ---------- vento: partículas com rastro ----------
 var P=[];
-function newP(p){p=p||{};p.x=Math.random()*SX;p.y=Math.random()*SY;p.age=0;p.max=50+Math.random()*70|0;return p}
-function seedAll(){var n=Math.min(1200,Math.round(SX*SY/260));P=[];for(var i=0;i<n;i++){var p=newP();p.age=Math.random()*p.max|0;P.push(p)}}
+function newP(p){p=p||{};p.x=Math.random()*SX;p.y=Math.random()*SY;p.age=0;p.max=80+Math.random()*80|0;return p}
+function seedAll(){var n=Math.min(1200,Math.round(SX*SY/420));P=[];for(var i=0;i<n;i++){var p=newP();p.age=Math.random()*p.max|0;P.push(p)}}
 function clearTrails(){px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 var last=0;
 function loop(ts){requestAnimationFrame(loop);if(ts-last<30)return;last=ts;if(!G||!B)return;
  if(MIX<1){MIX=Math.min(1,(ts-mixStart)/MIXMS);drawField()}
  if(LAYER!=='vento')return;
  px.setTransform(DPR,0,0,DPR,0,0);
- px.globalCompositeOperation='destination-out';px.fillStyle='rgba(0,0,0,0.09)';px.fillRect(0,0,SX,SY);
- px.globalCompositeOperation='source-over';px.lineWidth=1.25;px.lineCap='round';px.strokeStyle='rgba(255,255,255,0.82)';px.beginPath();
- var k=0.045*Math.pow(2,(map.getZoom()-7)*0.5);
+ px.globalCompositeOperation='destination-out';px.fillStyle='rgba(0,0,0,0.045)';px.fillRect(0,0,SX,SY);
+ px.globalCompositeOperation='source-over';px.lineWidth=1.4;px.lineCap='round';px.strokeStyle='rgba(255,255,255,0.75)';px.beginPath();
+ var k=0.07*Math.pow(2,(map.getZoom()-7)*0.5);
  for(var i=0;i<P.length;i++){var p=P[i];if(p.age++>p.max){newP(p);continue}
   var ll=map.containerPointToLatLng([p.x,p.y]);var su=sample(ll.lat,ll.lng,'u');if(su.e<=0.05){newP(p);continue}var u=su.val,v=sample(ll.lat,ll.lng,'v').val;
   var nx=p.x+u*k,ny=p.y-v*k;px.moveTo(p.x,p.y);px.lineTo(nx,ny);p.x=nx;p.y=ny;
@@ -109,7 +110,7 @@ function setShapes(m){shapes.forEach(function(l){map.removeLayer(l)});shapes=[];
  if(m.cidade)shapes.push(L.geoJSON(m.cidade,{pane:'contorno',interactive:false,style:{color:'#ffffff',weight:2.4,opacity:0.95,fillColor:'#ffffff',fillOpacity:0.1}}).addTo(map))}
 function setCities(list){cities.forEach(function(l){map.removeLayer(l)});cities=list.map(function(c){
  return L.marker([c.lat,c.lon],{pane:'rotulos',interactive:false,icon:L.divIcon({className:'cid',iconSize:[0,0],html:'<i></i><span>'+c.nome+'</span>'})}).addTo(map)});showCities()}
-function showCities(){var z=map.getZoom();cities.forEach(function(l){var el=l.getElement();if(el)el.style.display=z>=9?'none':''})}
+function showCities(){var z=map.getZoom();cities.forEach(function(l){var el=l.getElement();if(el)el.style.display=z>=8?'none':''})}
 map.on('zoomend',showCities);
 function setMe(m){if(me)map.removeLayer(me);me=L.marker([m.lat,m.lon],{interactive:false,icon:L.divIcon({className:'eu',iconSize:[0,0],html:'<b></b><i></i><span>'+m.label+'</span>'})}).addTo(map);
  map.setView([m.lat,m.lon],m.zoom||8,{animate:false});map.panBy([0,m.offset||90],{animate:false});place();drawField()}
@@ -129,14 +130,16 @@ window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('pronto');
 
 export const MAP_CSS = `html,body,#m{margin:0;height:100%;background:#1E2533}
 .leaflet-container{background:#1E2533;font-family:-apple-system,system-ui,sans-serif}
-.base{filter:brightness(1.55) contrast(1.1) saturate(1.1)}
+.base{filter:brightness(1.6) contrast(1.1)}
+.nomes{filter:brightness(1.8)}
+.estradas{filter:grayscale(1) brightness(1.6)}
 .leaflet-control-attribution{font-size:9px;background:rgba(15,23,42,.55)!important;color:#CBD5E1}
 .leaflet-control-attribution a{color:#CBD5E1}
 .cid i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px rgba(15,23,42,.7)}
 .cid span{position:absolute;left:7px;top:-9px;white-space:nowrap;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
 .eu b{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:18px;background:rgba(59,130,246,.35);animation:pulso 2s infinite}
 .eu i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:8px;background:#2563EB;border:3px solid #fff;box-sizing:border-box}
-.eu span{position:absolute;left:14px;top:-12px;white-space:nowrap;color:#0F172A;background:#fff;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.eu span{position:absolute;left:0;top:-40px;transform:translateX(-50%);white-space:nowrap;color:#0F172A;background:#fff;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 @keyframes pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}`;
 
 export function mapHtml(leafletCss = LEAFLET_CSS, leafletJs = LEAFLET_JS): string {
