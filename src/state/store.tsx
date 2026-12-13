@@ -23,6 +23,7 @@ export type State = {
   estragos: DamagePhoto[];
   relatos: Report[];
   ultimoEstouBem: number | null;
+  mensagem: { id: string; texto: string; local: boolean }; // escolha da tela Família
 };
 
 export const initialState: State = {
@@ -41,6 +42,7 @@ export const initialState: State = {
   estragos: [],
   relatos: [],
   ultimoEstouBem: null,
+  mensagem: { id: 'bem', texto: '', local: true },
 };
 
 type Action =

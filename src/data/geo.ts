@@ -40,3 +40,6 @@ export function buildGrid(bbox: { south: number; north: number; west: number; ea
 }
 
 export const PARANA_BBOX = { south: -26.8, north: -22.4, west: -54.7, east: -48.0 };
+
+// Área da grade do mapa: o Paraná com uma margem, para as cores não terminarem num quadrado em cima do estado.
+export const MAPA_BBOX = { south: -27.6, north: -21.6, west: -55.6, east: -47.2 };

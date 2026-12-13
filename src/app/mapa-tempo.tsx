@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -8,7 +9,9 @@ import RNWebView, { type WebViewMessageEvent } from 'react-native-webview';
 const WebView = RNWebView as unknown as React.ComponentType<any>;
 import { MAP_HTML } from '../components/mapHtml';
 import { Row, Txt } from '../components/ui';
-import { buildGrid, PARANA_BBOX } from '../data/geo';
+import { CIDADES_PR } from '../data/cities';
+import { buildGrid, MAPA_BBOX } from '../data/geo';
+import { getMalhas } from '../services/ibge';
 import { fetchWithCache } from '../services/cache';
 import { getGrid, type Grid } from '../services/openMeteo';
 import { getRadarFrames, type RadarFrame } from '../services/rainviewer';
@@ -17,8 +20,8 @@ import { radius } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 
 type Layer = 'chuva' | 'vento' | 'calor';
-const ROWS = 9;
-const COLS = 11;
+const ROWS = 14;
+const COLS = 16;
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export default function MapaTempo() {
@@ -33,10 +36,11 @@ export default function MapaTempo() {
   const [playing, setPlaying] = useState(true);
   const [radarOn, setRadarOn] = useState(false);
   const [erro, setErro] = useState(false);
+  const [malhas, setMalhas] = useState<{ estado: unknown; cidade: unknown | null } | null>(null);
 
-  const points = useMemo(() => buildGrid(PARANA_BBOX, ROWS, COLS), []);
+  const points = useMemo(() => buildGrid(MAPA_BBOX, ROWS, COLS), []);
   useEffect(() => {
-    fetchWithCache('grid-pr', () => getGrid(points)).then((r) => {
+    fetchWithCache('grid-pr-v2', () => getGrid(points)).then((r) => {
       if (!r.data) return setErro(true);
       setGrid(r.data);
       const now = Date.now();
@@ -44,16 +48,23 @@ export default function MapaTempo() {
       setIdx(Math.max(0, i));
     });
     getRadarFrames().then(setRadar).catch(() => {});
+    const ibge = state.local?.ibge;
+    fetchWithCache(`malhas-${ibge ?? 'pr'}`, () => getMalhas(ibge)).then((r) => r.data && setMalhas(r.data));
   }, [points]);
 
   const send = (m: object) => web.current?.postMessage(JSON.stringify(m));
   useEffect(() => {
     if (!ready || !grid) return;
-    send({ type: 'grid', grid: { ...grid, bbox: PARANA_BBOX, rows: ROWS, cols: COLS, points: undefined } });
-    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome });
+    send({ type: 'grid', grid: { frames: grid.frames, bbox: MAPA_BBOX, rows: ROWS, cols: COLS } });
+    send({ type: 'frame', index: idx, anim: false });
+    send({ type: 'cities', list: CIDADES_PR.filter((c) => c.nome !== state.local?.nome).map((c) => ({ nome: c.nome, lat: c.lat, lon: c.lon })) });
+    if (state.local) send({ type: 'me', lat: state.local.lat, lon: state.local.lon, label: state.local.nome, zoom: 8, offset: 90 });
   }, [ready, grid]);
   useEffect(() => {
-    if (ready) send({ type: 'frame', index: idx });
+    if (ready && malhas) send({ type: 'shapes', ...malhas });
+  }, [ready, malhas]);
+  useEffect(() => {
+    if (ready && grid) send({ type: 'frame', index: idx });
   }, [idx, ready]);
   useEffect(() => {
     if (ready) send({ type: 'layer', layer });
@@ -172,6 +183,7 @@ export default function MapaTempo() {
                 );
               })}
             </Row>
+            <Legenda layer={layer} />
             {layer === 'chuva' ? (
               <Pressable accessibilityRole="switch" accessibilityState={{ checked: radarOn }} onPress={() => setRadarOn(!radarOn)} style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Ionicons name={radarOn ? 'radio-button-on' : 'radio-button-off'} size={18} color={t.primary} />
@@ -182,6 +194,27 @@ export default function MapaTempo() {
             )}
           </>
         )}
+      </View>
+    </View>
+  );
+}
+
+const LEGENDAS: Record<Layer, { titulo: string; cores: string[]; marcas: string[] }> = {
+  vento: { titulo: 'Rajada (km/h)', cores: ['#284696', '#2882BE', '#32AA8C', '#82C346', '#EBC332', '#F07D28', '#D7323C', '#A02896'], marcas: ['0', '25', '55', '90', '120'] },
+  chuva: { titulo: 'Chuva (mm/h)', cores: ['#BFE3FF', '#5ABEFF', '#328CFA', '#2850E6', '#8C3CDC', '#E13CB4', '#F03737'], marcas: ['0,3', '1', '3', '8', '15', '30'] },
+  calor: { titulo: 'Temperatura (°C)', cores: ['#463CBE', '#3264E1', '#28A0E1', '#32C3AA', '#78CD50', '#F0CD3C', '#F5912D', '#E14132', '#AA195F'], marcas: ['0', '14', '22', '30', '40'] },
+};
+
+function Legenda({ layer }: { layer: Layer }) {
+  const l = LEGENDAS[layer];
+  return (
+    <View style={{ width: '100%', paddingHorizontal: 20, gap: 4 }} accessible accessibilityLabel={`Legenda: ${l.titulo}`}>
+      <Text style={{ fontSize: 12, color: '#475569', fontWeight: '600' }}>{l.titulo}</Text>
+      <LinearGradient colors={l.cores as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 8, borderRadius: 4 }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {l.marcas.map((m) => (
+          <Text key={m} style={{ fontSize: 11, color: '#64748B' }}>{m}</Text>
+        ))}
       </View>
     </View>
   );

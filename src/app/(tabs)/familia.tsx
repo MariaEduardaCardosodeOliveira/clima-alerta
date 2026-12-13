@@ -1,88 +1,115 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
-import { Btn, Card, Divider, Row, Screen, Txt } from '../../components/ui';
-import { askHelp, call, sendSafe } from '../../state/actions';
-import { novoId, useStore } from '../../state/store';
-import { radius } from '../../theme/tokens';
+import React from 'react';
+import { Pressable, Switch, TextInput, View } from 'react-native';
+import { Btn, Card, Row, Screen, Txt } from '../../components/ui';
+import { MENSAGENS_PRONTAS } from '../../data/family';
+import { askHelp, sendSafe, type Via } from '../../state/actions';
+import { useStore } from '../../state/store';
+import { radius, space } from '../../theme/tokens';
 import { useTheme } from '../../theme/useTheme';
 
-const CORES = ['#7C3AED', '#0891B2', '#DB2777', '#EA580C', '#16A34A'];
-const iniciais = (n: string) => n.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
-
+// Avisar a família: escolhe a mensagem, toca em Enviar e escolhe os contatos no próprio SMS/WhatsApp.
 export default function Familia() {
   const t = useTheme();
   const { state, dispatch } = useStore();
-  const [nome, setNome] = useState('');
-  const [tel, setTel] = useState('');
-  const enviado = (at: number) => dispatch({ type: 'contatosStatus', status: 'enviado', at });
-  const add = () => {
-    if (!nome.trim() || tel.replace(/\D/g, '').length < 10) {
-      Alert.alert('Faltou algo', 'Escreva o nome e o celular com DDD.');
-      return;
-    }
-    dispatch({ type: 'contato+', c: { id: novoId(), nome: nome.trim(), telefone: tel } });
-    setNome('');
-    setTel('');
-  };
-  const input = { backgroundColor: t.surfaceSoft, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 50, fontSize: 16 * t.scale, color: t.text } as const;
+  const m = state.mensagem;
+  const setMsg = (patch: Partial<typeof m>) => dispatch({ type: 'set', patch: { mensagem: { ...m, ...patch } } });
+  const textoAtual = m.id === 'custom' ? m.texto : MENSAGENS_PRONTAS.find((x) => x.id === m.id)?.texto ?? MENSAGENS_PRONTAS[0].texto;
+  const vazio = m.id === 'custom' && !m.texto.trim();
+  const enviar = (via: Via) => sendSafe(state, (at) => dispatch({ type: 'contatosStatus', status: 'enviado', at }), via, { texto: textoAtual, local: m.local });
+  const ultimo = state.ultimoEstouBem
+    ? new Date(state.ultimoEstouBem).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : null;
+
   return (
     <Screen>
-      <Txt v="title" accessibilityRole="header">Família</Txt>
-      <Txt color={t.muted}>Sem conta e sem cadastro. O aviso vai por SMS (funciona sem internet) ou WhatsApp, com sua localização.</Txt>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Estou bem. Avisar a família"
-        onPress={() => sendSafe(state, enviado, 'sms')}
-        style={({ pressed }) => ({ backgroundColor: t.success, borderRadius: 28, height: 170, alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.9 : 1 })}>
-        <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="checkmark" size={40} color="#fff" />
-        </View>
-        <Txt v="title" color="#fff">Estou bem</Txt>
-        <Txt v="small" color="#DCFCE7">Por SMS, funciona sem internet · {state.contatos.length ? `${state.contatos.length} ${state.contatos.length > 1 ? 'pessoas' : 'pessoa'}` : 'você escolhe para quem'}</Txt>
-      </Pressable>
-      <Btn kind="outline" icon="logo-whatsapp" label="Mandar pelo WhatsApp" onPress={() => sendSafe(state, enviado, 'whatsapp')} />
-      <Btn kind="danger" label="Preciso de ajuda" icon="alert-circle" onPress={() => askHelp(state)} />
-      {state.ultimoEstouBem ? (
-        <Txt v="small" color={t.muted}>
-          Último aviso: {new Date(state.ultimoEstouBem).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-        </Txt>
-      ) : null}
+      <View style={{ gap: 4 }}>
+        <Txt v="title" accessibilityRole="header">Avisar a família</Txt>
+        <Txt color={t.muted}>Escolha a mensagem e toque em Enviar. Você escolhe os contatos no seu próprio celular.</Txt>
+      </View>
 
-      <Card style={{ gap: 0, paddingVertical: 6 }}>
-        {state.contatos.length === 0 ? <Txt color={t.muted} style={{ paddingVertical: 12 }}>Adicione quem deve receber seu aviso.</Txt> : null}
-        {state.contatos.map((c, i) => (
-          <View key={c.id}>
-            {i > 0 ? <Divider /> : null}
-            <Row style={{ paddingVertical: 10 }}>
-              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: CORES[i % CORES.length], alignItems: 'center', justifyContent: 'center' }}>
-                <Txt v="bodyStrong" color="#fff" style={{ fontSize: 14 }}>{iniciais(c.nome)}</Txt>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt v="bodyStrong">{c.nome}</Txt>
-                <Txt v="small" color={t.muted}>{c.telefone}</Txt>
-              </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Ligar para ${c.nome}`} onPress={() => call(c.telefone.replace(/\D/g, ''))} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="call" size={22} color={t.primary} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remover ${c.nome}`}
-                onPress={() => Alert.alert('Remover?', c.nome, [{ text: 'Cancelar', style: 'cancel' }, { text: 'Remover', style: 'destructive', onPress: () => dispatch({ type: 'contato-', id: c.id }) }])}
-                style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="trash-outline" size={20} color={t.muted} />
-              </Pressable>
-            </Row>
-          </View>
+      {/* 1. Mensagem */}
+      <View style={{ gap: 8 }}>
+        <Txt v="cap" color={t.muted}>1. ESCOLHA A MENSAGEM</Txt>
+        {MENSAGENS_PRONTAS.map((x) => (
+          <Opcao key={x.id} on={m.id === x.id} onPress={() => setMsg({ id: x.id })} label={x.texto} />
         ))}
+        <Opcao on={m.id === 'custom'} onPress={() => setMsg({ id: 'custom' })} label="Escrever a minha" icon="create-outline" />
+        {m.id === 'custom' ? (
+          <TextInput
+            accessibilityLabel="Sua mensagem"
+            value={m.texto}
+            onChangeText={(texto) => setMsg({ texto })}
+            placeholder="Ex.: Estou na casa da vó, tudo certo por aqui."
+            placeholderTextColor={t.muted}
+            multiline
+            maxLength={240}
+            autoFocus
+            style={{ backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 2, borderColor: t.primary, padding: 14, minHeight: 96, fontSize: 16 * t.scale, color: t.text, textAlignVertical: 'top' }}
+          />
+        ) : null}
+      </View>
+
+      {/* 2. Localização */}
+      <Card style={{ paddingVertical: 12 }}>
+        <Row style={{ justifyContent: 'space-between' }} gap={12}>
+          <Ionicons name="location" size={22} color={t.primary} />
+          <View style={{ flex: 1 }}>
+            <Txt v="bodyStrong">Mandar minha localização</Txt>
+            <Txt v="small" color={t.muted}>Vai um link do mapa junto com a mensagem</Txt>
+          </View>
+          <Switch accessibilityLabel="Mandar minha localização" value={m.local} onValueChange={(local) => setMsg({ local })} trackColor={{ true: t.primary }} />
+        </Row>
       </Card>
 
-      <Card>
-        <Txt v="bodyStrong">Adicionar pessoa</Txt>
-        <TextInput accessibilityLabel="Nome" placeholder="Nome (ex.: Mãe)" placeholderTextColor={t.muted} value={nome} onChangeText={setNome} style={input} />
-        <TextInput accessibilityLabel="Celular com DDD" placeholder="Celular com DDD" placeholderTextColor={t.muted} keyboardType="phone-pad" value={tel} onChangeText={setTel} style={input} />
-        <Btn label="Adicionar" icon="person-add" onPress={add} />
+      {/* 3. Enviar */}
+      <View style={{ gap: 10 }}>
+        <Txt v="cap" color={t.muted}>2. ENVIE</Txt>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Enviar por SMS. Funciona sem internet"
+          disabled={vazio}
+          onPress={() => enviar('sms')}
+          style={({ pressed }) => ({ backgroundColor: t.success, borderRadius: radius.lg, paddingVertical: 18, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: 14, opacity: vazio ? 0.5 : pressed ? 0.9 : 1 })}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="chatbubble-ellipses" size={28} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt v="h2" color="#fff">Enviar por SMS</Txt>
+            <Txt v="small" color="#DCFCE7">Funciona sem internet</Txt>
+          </View>
+          <Ionicons name="send" size={22} color="#fff" />
+        </Pressable>
+        <Btn kind="outline" icon="logo-whatsapp" label="Enviar pelo WhatsApp" onPress={() => !vazio && enviar('whatsapp')} />
+        {ultimo ? <Txt v="small" color={t.muted} style={{ textAlign: 'center' }}>Último aviso: {ultimo}</Txt> : null}
+      </View>
+
+      {/* Emergência */}
+      <Card style={{ gap: 10 }}>
+        <Row gap={10}>
+          <Ionicons name="alert-circle" size={22} color={t.danger} />
+          <Txt v="bodyStrong" style={{ flex: 1 }}>Está em perigo?</Txt>
+        </Row>
+        <Txt v="small" color={t.muted}>Manda um SMS pedindo ajuda com sua localização. Se for grave, ligue 193.</Txt>
+        <Btn kind="danger" label="Preciso de ajuda" icon="alert-circle" onPress={() => askHelp(state)} />
       </Card>
     </Screen>
+  );
+}
+
+function Opcao({ on, onPress, label, icon }: { on: boolean; onPress: () => void; label: string; icon?: React.ComponentProps<typeof Ionicons>['name'] }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 2, borderColor: on ? t.primary : 'transparent' }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: on ? t.primary : t.border, alignItems: 'center', justifyContent: 'center' }}>
+        {on ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.primary }} /> : null}
+      </View>
+      <Txt style={{ flex: 1 }}>{label}</Txt>
+      {icon ? <Ionicons name={icon} size={20} color={t.primary} /> : null}
+    </Pressable>
   );
 }

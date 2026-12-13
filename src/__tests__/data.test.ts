@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { isActiveNow, levelFromSeverity, parseInmet, parseInmetDate, stepsFor } from '../data/alerts';
 import { findCity } from '../data/cities';
-import { safeMessage, smsUrl, toWhatsApp, whatsappShareUrl, whatsappUrl } from '../data/family';
+import { composeMessage, MENSAGENS_PRONTAS, safeMessage, smsUrl, toWhatsApp, whatsappShareUrl, whatsappUrl } from '../data/family';
 import { buildGrid, distanceKm, pointInGeoJSON, PARANA_BBOX } from '../data/geo';
 import { buildKit, progress } from '../data/kit';
 import { forecastRisk } from '../data/risk';
@@ -143,5 +143,18 @@ describe('ajustes depois do teste no iPhone', () => {
   });
   test('WhatsApp sem número deixa escolher a conversa', () => {
     expect(whatsappShareUrl('Estou bem')).toBe('https://wa.me/?text=Estou%20bem');
+  });
+});
+
+describe('mensagem da família', () => {
+  test('junta texto, hora e localização', () => {
+    const m = composeMessage('Estou bem e em segurança.', { lat: -23.55, lon: -51.46 }, new Date('2026-09-21T22:42:00-03:00'));
+    expect(m).toMatch(/^Estou bem e em segurança \(\d\d:\d\d\)\. Onde estou: https:\/\/maps\.apple\.com\/\?q=-23\.55000,-51\.46000$/);
+  });
+  test('sem localização quando a pessoa desliga', () => {
+    expect(composeMessage('Saí de casa!', null, new Date())).toMatch(/^Saí de casa \(\d\d:\d\d\)\.$/);
+  });
+  test('tem mensagens prontas', () => {
+    expect(MENSAGENS_PRONTAS.length).toBeGreaterThanOrEqual(3);
   });
 });

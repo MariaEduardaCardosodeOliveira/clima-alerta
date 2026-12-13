@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { Alert, Linking, Share } from 'react-native';
-import { helpMessage, safeMessage, smsUrl, whatsappShareUrl } from '../data/family';
+import { composeMessage, helpMessage, MENSAGENS_PRONTAS, smsUrl, whatsappShareUrl } from '../data/family';
 import type { LatLon } from '../data/geo';
 import type { State } from './store';
 
@@ -29,22 +29,25 @@ export function openMaps(busca: string) {
 }
 
 // "Estou bem": SMS é o principal (funciona sem internet, sem WhatsApp e com sinal fraco).
-// WhatsApp fica como segunda opção. Sem contatos, o SMS abre vazio para a pessoa escolher.
+// O app não guarda contatos: o SMS ou o WhatsApp abre e a pessoa escolhe quem recebe.
 export type Via = 'sms' | 'whatsapp';
-export async function sendSafe(state: State, onSent: (at: number) => void, via?: Via) {
+export type SafeOpts = { texto?: string; local?: boolean };
+export async function sendSafe(state: State, onSent: (at: number) => void, via?: Via, opts: SafeOpts = {}) {
   if (!via) {
     Alert.alert('Avisar que está bem', 'Por onde quer mandar?', [
-      { text: 'SMS (funciona sem internet)', onPress: () => sendSafe(state, onSent, 'sms') },
-      { text: 'WhatsApp', onPress: () => sendSafe(state, onSent, 'whatsapp') },
+      { text: 'SMS (funciona sem internet)', onPress: () => sendSafe(state, onSent, 'sms', opts) },
+      { text: 'WhatsApp', onPress: () => sendSafe(state, onSent, 'whatsapp', opts) },
       { text: 'Cancelar', style: 'cancel' },
     ]);
     return;
   }
-  const pos = await currentPosition();
-  const msg = safeMessage(state.meuNome || undefined, pos, new Date());
+  const pronta = MENSAGENS_PRONTAS.find((m) => m.id === state.mensagem.id)?.texto;
+  const texto = opts.texto ?? (state.mensagem.id === 'custom' && state.mensagem.texto.trim() ? state.mensagem.texto : pronta) ?? MENSAGENS_PRONTAS[0].texto;
+  const comLocal = opts.local ?? state.mensagem.local;
+  const pos = comLocal ? await currentPosition() : null;
+  const msg = composeMessage(texto, pos, new Date());
   if (via === 'sms') {
-    const phones = state.contatos.map((c) => c.telefone);
-    await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
+    await Linking.openURL(smsUrl([], msg)).catch(() => Share.share({ message: msg }));
   } else {
     await Linking.openURL(whatsappShareUrl(msg)).catch(() => Share.share({ message: msg }));
   }
@@ -56,6 +59,5 @@ export async function sendSafe(state: State, onSent: (at: number) => void, via?:
 export async function askHelp(state: State) {
   const pos = await currentPosition();
   const msg = helpMessage(state.meuNome || undefined, pos);
-  const phones = state.contatos.map((c) => c.telefone);
-  await Linking.openURL(smsUrl(phones, msg)).catch(() => Share.share({ message: msg }));
+  await Linking.openURL(smsUrl([], msg)).catch(() => Share.share({ message: msg }));
 }

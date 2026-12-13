@@ -7,6 +7,26 @@ export function safeMessage(nome: string | undefined, pos: LatLon | null, hora: 
   return `${quem} (${h}).${onde} Enviado pelo Clima Alerta.`;
 }
 
+// Mensagens prontas da tela Família. A pessoa escolhe uma ou escreve a sua.
+export const MENSAGENS_PRONTAS: { id: string; texto: string }[] = [
+  { id: 'bem', texto: 'Estou bem e em segurança.' },
+  { id: 'sem-luz', texto: 'Estou bem, mas estou sem luz e com pouca bateria. Respondo quando der.' },
+  { id: 'estragos', texto: 'Estou bem. A casa teve estragos, mas ninguém se machucou.' },
+  { id: 'sai', texto: 'Estou bem. Saí de casa e estou num lugar seguro.' },
+];
+
+export function linkLocal(pos: LatLon): string {
+  return `https://maps.apple.com/?q=${pos.lat.toFixed(5)},${pos.lon.toFixed(5)}`;
+}
+
+// Junta o texto escolhido com o horário e, se a pessoa quiser, a localização.
+export function composeMessage(texto: string, pos: LatLon | null, hora: Date): string {
+  const h = hora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const base = texto.trim().replace(/[.!]?$/, '');
+  const onde = pos ? ` Onde estou: ${linkLocal(pos)}` : '';
+  return `${base} (${h}).${onde}`;
+}
+
 export function helpMessage(nome: string | undefined, pos: LatLon | null): string {
   const quem = nome ? `${nome} precisa de ajuda.` : 'Preciso de ajuda.';
   const onde = pos ? ` Onde estou: https://maps.apple.com/?q=${pos.lat.toFixed(5)},${pos.lon.toFixed(5)}` : '';
